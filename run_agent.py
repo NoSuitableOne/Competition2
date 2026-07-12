@@ -15,6 +15,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from agent import AgentConfig, Doc2MarkdownAgent
+from agent.config import DEFAULT_DATASET_ROOT, DEFAULT_WORK_DIR
 
 
 def collect_images(dataset_root: Path, subset: str | None) -> list[Path]:
@@ -51,7 +52,7 @@ def main() -> int:
     parser.add_argument(
         "--dataset-root",
         type=str,
-        default="/Users/chenlj/projects/Competition2/AFAC A榜评测数据集",
+        default=str(DEFAULT_DATASET_ROOT),
     )
     parser.add_argument(
         "--subset",
@@ -69,7 +70,7 @@ def main() -> int:
     parser.add_argument(
         "--work-dir",
         type=str,
-        default="/Users/chenlj/projects/Competition2/outputs",
+        default=str(DEFAULT_WORK_DIR),
     )
     parser.add_argument(
         "--cookie",
@@ -81,7 +82,7 @@ def main() -> int:
         "--user-id",
         type=str,
         default=None,
-        help="FinixDoc userId (or set FINIXDOC_USER_ID)",
+        help="Override with a single FinixDoc userId (default: rotate 5 IDs from config)",
     )
     parser.add_argument(
         "--api-key",
@@ -104,7 +105,7 @@ def main() -> int:
     if args.cookie:
         cfg.finixdoc_cookie = args.cookie
     if args.user_id:
-        cfg.finixdoc_user_id = args.user_id
+        cfg.finixdoc_user_ids = [args.user_id]
     if args.api_key:
         cfg.finixdoc_api_key = args.api_key
     cfg.ensure_dirs()

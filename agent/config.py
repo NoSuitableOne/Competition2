@@ -6,6 +6,30 @@ import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
+# agent/config.py -> agent/ -> project root
+_AGENT_DIR = Path(__file__).resolve().parent
+PROJECT_ROOT = _AGENT_DIR.parent
+DEFAULT_WORK_DIR = PROJECT_ROOT / "output"
+DEFAULT_DATASET_ROOT = PROJECT_ROOT / "AFAC A榜评测数据集(2)"
+
+DEFAULT_FINIXDOC_USER_IDS: tuple[str, ...] = (
+    "finixA1001",
+    "finixB2002",
+    "finixC3003",
+    "finixD4004",
+    "finixE5005",
+)
+
+
+def _default_user_ids() -> list[str]:
+    env = os.getenv("FINIXDOC_USER_IDS")
+    if env:
+        return [u.strip() for u in env.split(",") if u.strip()]
+    single = os.getenv("FINIXDOC_USER_ID")
+    if single:
+        return [single]
+    return list(DEFAULT_FINIXDOC_USER_IDS)
+
 
 @dataclass
 class AgentConfig:
@@ -22,9 +46,16 @@ class AgentConfig:
             "spanner=97FPw4JD1GOy8H47m4UlT2sdGDUQ18K+0cV1wxqJaYc=",
         )
     )
-    finixdoc_user_id: str = field(
-        default_factory=lambda: os.getenv("FINIXDOC_USER_ID", "finixB2002")
-    )
+    finixdoc_user_ids: list[str] = field(default_factory=_default_user_ids)
+    _user_id_index: int = field(default=0, repr=False, compare=False)
+
+    def next_user_id(self) -> str:
+        """Round-robin across available FinixDoc user IDs."""
+        if not self.finixdoc_user_ids:
+            return ""
+        uid = self.finixdoc_user_ids[self._user_id_index % len(self.finixdoc_user_ids)]
+        self._user_id_index += 1
+        return uid
     finixdoc_api_key: str = field(
         default_factory=lambda: os.getenv("FINIXDOC_API_KEY", "F935A5503983FB19F26FA3F00A94EBF9")
     )
@@ -53,14 +84,8 @@ class AgentConfig:
     layout_strip_height: int = 8000  # strip-wise layout for noodle docs
 
     # I/O
-    work_dir: Path = field(
-        default_factory=lambda: Path("/Users/chenlj/projects/Competition2/outputs")
-    )
-    dataset_root: Path = field(
-        default_factory=lambda: Path(
-            "/Users/chenlj/projects/Competition2/AFAC A榜评测数据集"
-        )
-    )
+    work_dir: Path = field(default_factory=lambda: DEFAULT_WORK_DIR)
+    dataset_root: Path = field(default_factory=lambda: DEFAULT_DATASET_ROOT)
 
     # PIL safety for huge images
     pil_max_image_pixels: int = 300_000_000

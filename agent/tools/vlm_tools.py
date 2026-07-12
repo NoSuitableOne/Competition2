@@ -133,8 +133,9 @@ def recognize_with_finixdoc(
                     )
                 ]
                 data = {}
-                if cfg.finixdoc_user_id:
-                    data["userId"] = cfg.finixdoc_user_id
+                user_id = cfg.next_user_id()
+                if user_id:
+                    data["userId"] = user_id
                 if cfg.finixdoc_api_key:
                     data["apiKey"] = cfg.finixdoc_api_key
                 if context:
@@ -161,8 +162,9 @@ def recognize_with_finixdoc(
             total_s = time.perf_counter() - t_all
             size_mb = image_path.stat().st_size / 1e6
             logger.info(
-                "[TIMING] FinixDoc API %s attempt=%s/%s http=%.2fs total=%.2fs size=%.2fMB chars=%s",
+                "[TIMING] FinixDoc API %s userId=%s attempt=%s/%s http=%.2fs total=%.2fs size=%.2fMB chars=%s",
                 image_path.name,
+                user_id,
                 attempt,
                 cfg.finixdoc_max_retries,
                 http_s,

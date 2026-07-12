@@ -1,0 +1,7 @@
+# Core — FinixDoc API + image I/O
+requests>=2.31.0
+Pillow>=10.0.0
+
+# Layout detection (PP-DocLayout-S); optional if running with --no-layout
+paddleocr>=2.7.0
+paddlepaddle>=2.6.0
