@@ -1,4 +1,4 @@
-# Core — FinixDoc API + image I/O
+# Core - FinixDoc API + image I/O
 requests>=2.31.0
 Pillow>=10.0.0
 
